@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bingo Arena</title>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- External CSS -->
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo">B</div>
+  <div>
+   <h1>BINGO ARENA</h1>
+   <small>75 BALL · VIRTUAL CREDITS</small>
+  </div>
+ </div>
+
+ <div class="account-info">
+  <div class="user-name" id="userName">Guest</div>
+
+  <div class="ref-badge" id="headerRefDisplay">
+   <small>REF</small>
+   <strong id="headerRefNumber">NONE</strong>
+  </div>
+
+  <div class="balance">
+   <small>YOUR BALANCE</small>
+   <strong id="balanceDisplay">0 CR</strong>
+  </div>
+
+  <button class="btn" onclick="openTheme()">THEME</button>
+  <button class="btn" onclick="openAccount()">Account</button>
+ </div>
+</header>
+
+<div class="stats">
+ <div class="stat">
+  <small>GAME</small>
+  <strong id="gameNumber">1</strong>
+ </div>
+
+ <div class="stat">
+  <small>PLAYERS / CARDS</small>
+  <strong id="playerCount">300</strong>
+ </div>
+
+ <div class="stat">
+  <small>YOUR CARDS</small>
+  <strong id="myCardCount">0 / 3</strong>
+ </div>
+
+ <div class="stat">
+  <small>YOUR EST. ODDS</small>
+  <strong id="oddsDisplay">0%</strong>
+ </div>
+</div>
+
+<div class="main">
+
+<section class="left">
+
+ <div class="panel">
+  <div class="panel-title">
+   <h2>SELECT YOUR CARDS</h2>
+   <span class="muted">Maximum 3</span>
+  </div>
+
+  <div class="controls">
+   <input id="cardInput" type="number" min="1" max="600" placeholder="Card 1–600">
+   <button class="btn green" onclick="addCard()">ADD CARD</button>
+   <button class="btn" onclick="removeLastCard()">UNDO</button>
+  </div>
+
+  <div class="muted" style="margin-top:5px">
+   Tap a card below or enter its number.
+  </div>
+ </div>
+
+ <div class="panel drawn-panel">
+  <div class="panel-title">
+   <h2>DRAWN NUMBERS</h2>
+   <span class="muted" id="drawCount">0 / 75</span>
+  </div>
+
+  <div class="drawn-area">
+   <h3>DRAWN NUMBERS · IN ORDER</h3>
+   <div class="drawn" id="drawnNumbers">
+    <span class="muted">Numbers will appear here.</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="panel board-panel">
+  <div class="panel-title">
+   <h2>CARD SELECTION BOARD</h2>
+   <span class="muted" id="boardStatus">600 cards</span>
+  </div>
+
+  <div class="board-scroll">
+   <div class="board" id="board"></div>
+  </div>
+
+  <div class="sim-progress" id="simProgress"></div>
+
+  <div class="board-legend">
+   <span><i class="legend-dot" style="background:#36d69a"></i>Your cards</span>
+   <span><i class="legend-dot" style="background:#f6c453"></i>Simulated selections</span>
+   <span><i class="legend-dot" style="background:#526078"></i>Unavailable</span>
+  </div>
+ </div>
+
+</section>
+
+<section class="right">
+
+ <div class="panel draw-panel">
+  <div class="panel-title">
+   <h2>LIVE GAME</h2>
+   <span class="status" id="gameStatus">WAITING</span>
+  </div>
+
+  <div class="count-area">
+   <div>
+    <div class="count-label" id="countLabel">NEXT GAME STARTS IN</div>
+    <div class="countdown" id="countdown">15</div>
+   </div>
+
+   <div style="text-align:right">
+    <div class="count-label">DRAWN</div>
+    <strong id="drawCountMirror" style="font-size:17px">0 / 75</strong>
+   </div>
+  </div>
+
+  <div class="current-number">
+   <div class="current-ball" id="currentBall">--</div>
+   <div>
+    <small>LAST NUMBER DRAWN</small>
+    <strong id="currentLabel">Waiting for game</strong>
+   </div>
+  </div>
+
+  <div style="margin-top:auto;padding-top:8px;display:flex;gap:5px;flex-wrap:wrap">
+   <button class="btn" onclick="showHistory()">PREVIOUS GAME</button>
+   <button class="btn" id="soundButton" onclick="toggleSound()">SOUND: ON</button>
+  </div>
+ </div>
+
+ <div class="panel my-panel">
+  <div class="panel-title">
+   <h2>MY BINGO CARDS</h2>
+
+   <div class="card-panel-actions">
+    <span class="muted" id="betTotal">Bet: 0 CR</span>
+    <button class="bet-info-button" onclick="openBettingInfo()">BETTING INFO</button>
+   </div>
+  </div>
+
+  <div class="my-cards" id="myCards">
+   <div class="empty">Choose a card to join.</div>
+  </div>
+ </div>
+
+</section>
+</div>
+
+<div class="footer">
+ Bingo Arena · Local demonstration · Virtual credits only
+</div>
+</div>
+
+<!-- THEME MODAL -->
+<div class="modal-bg" id="themeModal">
+<div class="modal">
+
+<h2>RGB THEME CUSTOMIZATION</h2>
+<p>Move the sliders to customize your Bingo Arena accent color.</p>
+
+<div class="rgb-preview" id="themePreview">LIVE PREVIEW</div>
+
+<p id="rgbValue" style="text-align:center;font-weight:800">RGB (54, 214, 154)</p>
+
+<div class="rgb-label">
+ <label for="redSlider">RED</label>
+ <strong id="redValue">54</strong>
+</div>
+<input class="rgb-range" id="redSlider" type="range" min="0" max="255" value="54" oninput="updateThemePreview()">
+
+<div class="rgb-label">
+ <label for="greenSlider">GREEN</label>
+ <strong id="greenValue">214</strong>
+</div>
+<input class="rgb-range" id="greenSlider" type="range" min="0" max="255" value="214" oninput="updateThemePreview()">
+
+<div class="rgb-label">
+ <label for="blueSlider">BLUE</label>
+ <strong id="blueValue">154</strong>
+</div>
+<input class="rgb-range" id="blueSlider" type="range" min="0" max="255" value="154" oninput="updateThemePreview()">
+
+<p class="theme-help">Your selected color is saved on this device.</p>
+
+<div class="modal-actions">
+ <button class="btn green" onclick="saveTheme()">APPLY THEME</button>
+ <button class="btn" onclick="resetTheme()">RESET</button>
+ <button class="btn" onclick="closeModal('themeModal')">CLOSE</button>
+</div>
+
+</div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div class="modal-bg" id="accountModal">
+<div class="modal">
+
+<h2 id="accountTitle">Welcome to Bingo Arena</h2>
+<p>Create an account or log in.</p>
+
+<div class="tabs">
+ <button type="button" class="btn active" id="loginTab" onclick="setAccountMode('login')">LOGIN</button>
+ <button type="button" class="btn" id="registerTab" onclick="setAccountMode('register')">REGISTER</button>
+</div>
+
+<label>Username</label>
+<input id="accountUsername" placeholder="Username">
+
+<label>Password</label>
+<input id="accountPassword" type="password" placeholder="Password">
+
+<!-- REFERRAL / BONUS ID (Shown only during registration) -->
+<div id="registerFields" class="hidden">
+ <label>Referral / Bonus ID (optional — +100 CR bonus)</label>
+ <input id="accountReferralId" placeholder="e.g. BA-12345">
+</div>
+
+<div class="message" id="accountMessage"></div>
+
+<div class="modal-actions">
+ <button type="button" class="btn green" id="accountSubmit" onclick="submitAccount()">LOGIN</button>
+ <button type="button" class="btn" onclick="closeModal('accountModal')">CLOSE</button>
+</div>
+
+<div id="loggedInActions" class="hidden">
+
+ <div class="request-card">
+  <h4>MY PLAYER ID</h4>
+  <p>Your unique ID: <strong class="positive" id="myUniqueId">-</strong></p>
+  <p class="muted" style="margin:0">Share this ID with new players. When they register with it, you both earn +100 CR bonus!</p>
+ </div>
+
+ <div class="request-card">
+  <h4>MY WALLET</h4>
+  <p>Current balance: <strong class="positive" id="walletBalance">0 CR</strong></p>
+  <p>Reserved withdrawals: <strong id="reservedBalance">0 CR</strong></p>
+  <p>Available balance: <strong id="availableBalance">0 CR</strong></p>
+
+  <div class="modal-actions">
+   <button class="btn green" onclick="openMoneyRequest('deposit')">＋ DEPOSIT</button>
+   <button class="btn gold" onclick="openMoneyRequest('withdraw')">－ WITHDRAW</button>
+  </div>
+ </div>
+
+ <h3 style="font-size:11px;margin-top:14px">MY REQUEST HISTORY</h3>
+ <div id="myRequestHistory"></div>
+
+ <h3 style="font-size:11px;margin-top:14px">ACCOUNT TRANSACTIONS</h3>
+ <div id="myAccountTransactions"></div>
+
+ <p id="accountDetails"></p>
+
+ <button class="btn red" style="width:100%" onclick="logout()">LOG OUT</button>
+</div>
+
+</div>
+</div>
+
+<!-- MONEY REQUEST MODAL -->
+<div class="modal-bg" id="moneyRequestModal">
+<div class="modal">
+
+<h2 id="moneyRequestTitle">Deposit request</h2>
+<p id="moneyRequestDescription">Submit a request for administrator approval.</p>
+
+<label>Amount (credits)</label>
+<input id="moneyRequestAmount" type="number" min="1" step="1" placeholder="Enter amount">
+
+<label id="moneyRequestDetailLabel">Reference Number</label>
+<input id="moneyRequestNote" maxlength="100" placeholder="Enter reference number">
+
+<div class="message" id="moneyRequestMessage"></div>
+
+<div class="modal-actions">
+ <button class="btn green" id="submitMoneyRequestButton" onclick="submitMoneyRequest()">SUBMIT REQUEST</button>
+ <button class="btn" onclick="closeModal('moneyRequestModal')">CANCEL</button>
+</div>
+
+</div>
+</div>
+
+<!-- WINNER AND HISTORY MODALS -->
+<div class="modal-bg" id="winnerModal">
+<div class="modal">
+
+<h2>GAME FINISHED</h2>
+<div id="winnerDetails"></div>
+
+<div class="modal-actions">
+ <button class="btn green" onclick="closeModal('winnerModal')">CONTINUE</button>
+</div>
+
+</div>
+</div>
+
+<div class="modal-bg" id="historyModal">
+<div class="modal">
+
+<h2>PREVIOUS GAME DETAILS</h2>
+<div id="historyDetails" class="history-list"></div>
+
+<div class="modal-actions">
+ <button class="btn green" onclick="closeModal('historyModal')">CLOSE</button>
+</div>
+
+</div>
+</div>
+
+<!-- External JavaScript -->
+<script src="script.js"></script>
+
+</body>
+</html>
